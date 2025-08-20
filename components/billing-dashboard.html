@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital Billing System - Billing Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw=="
+        crossorigin="anonymous">
+    <link rel="stylesheet" href="../css/hospital-theme.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../js/billing-dashboard.js" defer></script>
+    <script src="../js/theme-loader.js" defer></script>
+</head>
+
+<body class="d-flex flex-column vh-100">
+    <!-- Topbar -->
+    <header class="d-flex align-items-center p-3 border-bottom bg-white shadow-sm">
+        <button id="hamburger-btn" class="btn btn-outline-primary me-3">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="d-flex align-items-center">
+            <img src="../assets/images/OIP.png" alt="Medical Center Logo" class="me-2" style="width: 40px; height: 40px; border-radius: 50%;">
+            <h4 class="m-0"><i class="fas fa-file-invoice-dollar me-2 text-warning"></i>Billing Dashboard</h4>
+        </div>
+        <div class="ms-auto d-flex align-items-center">
+            <div class="dropdown me-3">
+                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="fas fa-bell"></i>
+                    <span class="badge bg-danger">6</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><h6 class="dropdown-header">Billing Alerts</h6></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-exclamation-triangle text-warning me-2"></i>Overdue payments</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-credit-card text-success me-2"></i>Payment received</a></li>
+                    <li><a class="dropdown-item" href="#"><i class="fas fa-file-invoice text-info me-2"></i>Invoice pending</a></li>
+                </ul>
+            </div>
+            <span class="badge bg-warning me-2"><i class="fas fa-calculator me-1"></i>Billing Staff</span>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <div id="page-container" class="d-flex flex-grow-1">
+        <nav class="sidebar d-flex flex-column vh-100 text-white" id="sidebar" style="width: 280px;">
+            <!-- Hospital Logo/Brand -->
+            <div class="p-3 border-bottom text-center">
+                <img src="../assets/images/OIP.png" alt="Medical Center Logo" class="mb-2" style="width: 60px; height: 60px; border-radius: 50%;">
+                <h6 class="mb-0">Billing Department</h6>
+            </div>
+
+            <!-- Billing Navigation -->
+            <div class="flex-grow-1 overflow-auto p-2">
+                <div class="nav-section mb-3">
+                    <h6 class="text-muted text-uppercase small mb-2 px-2">Financial Overview</h6>
+                    <a href="#overview" class="nav-link active" data-section="overview">
+                        <i class="fas fa-tachometer-alt me-2"></i>Overview
+                    </a>
+                    <a href="#revenue" class="nav-link" data-section="revenue">
+                        <i class="fas fa-chart-line me-2"></i>Revenue Analytics
+                    </a>
+                    <a href="#collections" class="nav-link" data-section="collections">
+                        <i class="fas fa-hand-holding-usd me-2"></i>Collections
+                    </a>
+                </div>
+
+                <div class="nav-section mb-3">
+                    <h6 class="text-muted text-uppercase small mb-2 px-2">Invoice Management</h6>
+                    <a href="#invoices" class="nav-link" data-section="invoices">
+                        <i class="fas fa-file-invoice me-2"></i>Invoices
+                    </a>
+                    <a href="#payments" class="nav-link" data-section="payments">
+                        <i class="fas fa-credit-card me-2"></i>Payments
+                    </a>
+                    <a href="#insurance" class="nav-link" data-section="insurance">
+                        <i class="fas fa-shield-alt me-2"></i>Insurance Claims
+                    </a>
+                    <a href="#refunds" class="nav-link" data-section="refunds">
+                        <i class="fas fa-undo me-2"></i>Refunds
+                    </a>
+                </div>
+
+                <div class="nav-section mb-3">
+                    <h6 class="text-muted text-uppercase small mb-2 px-2">Reports & Analysis</h6>
+                    <a href="#financial-reports" class="nav-link" data-section="financial-reports">
+                        <i class="fas fa-chart-pie me-2"></i>Financial Reports
+                    </a>
+                    <a href="#aging-reports" class="nav-link" data-section="aging-reports">
+                        <i class="fas fa-calendar-times me-2"></i>Aging Reports
+                    </a>
+                    <a href="#tax-reports" class="nav-link" data-section="tax-reports">
+                        <i class="fas fa-percentage me-2"></i>Tax Reports
+                    </a>
+                </div>
+            </div>
+
+            <!-- User info and logout -->
+            <div class="border-top p-3">
+                <div class="d-flex align-items-center mb-3">
+                    <i class="fas fa-calculator fs-4 me-2 text-warning"></i>
+                    <div>
+                        <small class="d-block text-muted">Billing Staff</small>
+                        <span id="billing-staff-name">Sarah Wilson</span>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-danger w-100">
+                    <i class="fas fa-sign-out-alt me-2"></i>Logout
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="content p-4 flex-grow-1 bg-light">
+            <!-- Overview Section -->
+            <div id="overview-section" class="content-section">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2><i class="fas fa-tachometer-alt me-2 text-primary"></i>Billing Overview</h2>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-success btn-sm">
+                            <i class="fas fa-plus me-1"></i>Create Invoice
+                        </button>
+                        <button class="btn btn-primary btn-sm">
+                            <i class="fas fa-credit-card me-1"></i>Process Payment
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Key Financial Metrics -->
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-success bg-gradient rounded-circle p-3">
+                                            <i class="fas fa-dollar-sign text-white fs-4"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-1">Today's Revenue</h6>
+                                        <h3 class="mb-0" id="todays-revenue">$18,420</h3>
+                                        <small class="text-success"><i class="fas fa-arrow-up"></i> +12% vs yesterday</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-warning bg-gradient rounded-circle p-3">
+                                            <i class="fas fa-file-invoice text-white fs-4"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-1">Pending Invoices</h6>
+                                        <h3 class="mb-0" id="pending-invoices">47</h3>
+                                        <small class="text-warning"><i class="fas fa-clock"></i> $125,840 total</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-danger bg-gradient rounded-circle p-3">
+                                            <i class="fas fa-exclamation-triangle text-white fs-4"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-1">Overdue Payments</h6>
+                                        <h3 class="mb-0" id="overdue-payments">12</h3>
+                                        <small class="text-danger"><i class="fas fa-calendar-times"></i> $34,250 total</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-xl-3 col-md-6 mb-3">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="bg-info bg-gradient rounded-circle p-3">
+                                            <i class="fas fa-shield-alt text-white fs-4"></i>
+                                        </div>
+                                    </div>
+                                    <div class="flex-grow-1 ms-3">
+                                        <h6 class="text-muted mb-1">Insurance Claims</h6>
+                                        <h3 class="mb-0" id="insurance-claims">28</h3>
+                                        <small class="text-info"><i class="fas fa-hourglass-half"></i> 5 pending approval</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Revenue Chart and Recent Transactions -->
+                <div class="row">
+                    <div class="col-lg-8 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Revenue Trends (Last 30 Days)</h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="revenueChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Transactions</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="transaction-feed">
+                                    <div class="transaction-item d-flex justify-content-between align-items-center mb-3 p-2 bg-success bg-opacity-10 rounded">
+                                        <div>
+                                            <strong>Payment Received</strong>
+                                            <br><small class="text-muted">Invoice #12847 - $2,450</small>
+                                        </div>
+                                        <span class="badge bg-success">+$2,450</span>
+                                    </div>
+                                    <div class="transaction-item d-flex justify-content-between align-items-center mb-3 p-2 bg-primary bg-opacity-10 rounded">
+                                        <div>
+                                            <strong>Invoice Created</strong>
+                                            <br><small class="text-muted">Patient: John Doe - $1,850</small>
+                                        </div>
+                                        <span class="badge bg-primary">New</span>
+                                    </div>
+                                    <div class="transaction-item d-flex justify-content-between align-items-center mb-3 p-2 bg-info bg-opacity-10 rounded">
+                                        <div>
+                                            <strong>Insurance Claim</strong>
+                                            <br><small class="text-muted">Claim #IC-2024-089 - $3,200</small>
+                                        </div>
+                                        <span class="badge bg-info">Submitted</span>
+                                    </div>
+                                    <div class="transaction-item d-flex justify-content-between align-items-center mb-3 p-2 bg-warning bg-opacity-10 rounded">
+                                        <div>
+                                            <strong>Payment Reminder</strong>
+                                            <br><small class="text-muted">Invoice #12835 - $890</small>
+                                        </div>
+                                        <span class="badge bg-warning">Sent</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Outstanding Invoices and Quick Actions -->
+                <div class="row">
+                    <div class="col-lg-8 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0"><i class="fas fa-file-invoice me-2"></i>Outstanding Invoices</h5>
+                                <button class="btn btn-sm btn-outline-primary">View All</button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Invoice #</th>
+                                                <th>Patient</th>
+                                                <th>Amount</th>
+                                                <th>Due Date</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>#12850</td>
+                                                <td>Sarah Johnson</td>
+                                                <td>$2,450</td>
+                                                <td>2024-08-25</td>
+                                                <td><span class="badge bg-warning">Pending</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-primary">
+                                                        <i class="fas fa-eye"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>#12849</td>
+                                                <td>Michael Brown</td>
+                                                <td>$1,850</td>
+                                                <td>2024-08-20</td>
+                                                <td><span class="badge bg-danger">Overdue</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-danger">
+                                                        <i class="fas fa-exclamation"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>#12848</td>
+                                                <td>Emma Davis</td>
+                                                <td>$3,200</td>
+                                                <td>2024-08-28</td>
+                                                <td><span class="badge bg-info">Insurance</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-info">
+                                                        <i class="fas fa-shield-alt"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>#12847</td>
+                                                <td>Robert Wilson</td>
+                                                <td>$890</td>
+                                                <td>2024-08-22</td>
+                                                <td><span class="badge bg-success">Paid</span></td>
+                                                <td>
+                                                    <button class="btn btn-sm btn-outline-success">
+                                                        <i class="fas fa-check"></i>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-4 mb-4">
+                        <div class="card border-0 shadow-sm h-100">
+                            <div class="card-header bg-white">
+                                <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Billing Actions</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-12 mb-3">
+                                        <button class="btn btn-outline-success w-100 d-flex align-items-center justify-content-center p-3">
+                                            <i class="fas fa-plus fs-4 me-3"></i>
+                                            <span>Create New Invoice</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-12 mb-3">
+                                        <button class="btn btn-outline-primary w-100 d-flex align-items-center justify-content-center p-3">
+                                            <i class="fas fa-credit-card fs-4 me-3"></i>
+                                            <span>Process Payment</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-12 mb-3">
+                                        <button class="btn btn-outline-warning w-100 d-flex align-items-center justify-content-center p-3">
+                                            <i class="fas fa-envelope fs-4 me-3"></i>
+                                            <span>Send Reminder</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-12 mb-3">
+                                        <button class="btn btn-outline-info w-100 d-flex align-items-center justify-content-center p-3">
+                                            <i class="fas fa-file-alt fs-4 me-3"></i>
+                                            <span>Generate Report</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Other sections will be loaded dynamically -->
+            <div id="revenue-section" class="content-section d-none">
+                <h2><i class="fas fa-chart-line me-2 text-success"></i>Revenue Analytics</h2>
+                <p class="text-muted">Revenue analytics interface will be loaded here.</p>
+            </div>
+
+            <div id="collections-section" class="content-section d-none">
+                <h2><i class="fas fa-hand-holding-usd me-2 text-warning"></i>Collections</h2>
+                <p class="text-muted">Collections management interface will be loaded here.</p>
+            </div>
+
+            <div id="invoices-section" class="content-section d-none">
+                <h2><i class="fas fa-file-invoice me-2 text-primary"></i>Invoices</h2>
+                <p class="text-muted">Invoice management interface will be loaded here.</p>
+            </div>
+
+            <div id="payments-section" class="content-section d-none">
+                <h2><i class="fas fa-credit-card me-2 text-info"></i>Payments</h2>
+                <p class="text-muted">Payment processing interface will be loaded here.</p>
+            </div>
+
+            <div id="insurance-section" class="content-section d-none">
+                <h2><i class="fas fa-shield-alt me-2 text-secondary"></i>Insurance Claims</h2>
+                <p class="text-muted">Insurance claims management interface will be loaded here.</p>
+            </div>
+
+            <div id="refunds-section" class="content-section d-none">
+                <h2><i class="fas fa-undo me-2 text-danger"></i>Refunds</h2>
+                <p class="text-muted">Refund processing interface will be loaded here.</p>
+            </div>
+
+            <div id="financial-reports-section" class="content-section d-none">
+                <h2><i class="fas fa-chart-pie me-2 text-warning"></i>Financial Reports</h2>
+                <p class="text-muted">Financial reporting interface will be loaded here.</p>
+            </div>
+
+            <div id="aging-reports-section" class="content-section d-none">
+                <h2><i class="fas fa-calendar-times me-2 text-danger"></i>Aging Reports</h2>
+                <p class="text-muted">Aging reports interface will be loaded here.</p>
+            </div>
+
+            <div id="tax-reports-section" class="content-section d-none">
+                <h2><i class="fas fa-percentage me-2 text-info"></i>Tax Reports</h2>
+                <p class="text-muted">Tax reporting interface will be loaded here.</p>
+            </div>
+        </main>
+    </div>
+</body>
+
+</html>
