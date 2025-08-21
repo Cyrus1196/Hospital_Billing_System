@@ -34,13 +34,11 @@
             <div class="dropdown me-3">
                 <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
                     <i class="fas fa-bell"></i>
-                    <span class="badge bg-danger">3</span>
+                    <span class="badge bg-danger" id="notification-count">0</span>
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end">
+                <ul class="dropdown-menu dropdown-menu-end" id="notification-dropdown">
                     <li><h6 class="dropdown-header">Notifications</h6></li>
-                    <li><a class="dropdown-item" href="#"><i class="fas fa-exclamation-triangle text-warning me-2"></i>Low inventory alert</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="fas fa-user-plus text-info me-2"></i>New user registration</a></li>
-                    <li><a class="dropdown-item" href="#"><i class="fas fa-dollar-sign text-success me-2"></i>Payment received</a></li>
+                    <li><a class="dropdown-item text-muted" href="#">No new notifications</a></li>
                 </ul>
             </div>
             <span class="badge bg-danger me-2"><i class="fas fa-user-shield me-1"></i>Administrator</span>
@@ -79,21 +77,31 @@
                     <a href="#billing" class="nav-link" data-section="billing">
                         <i class="fas fa-file-invoice-dollar me-2"></i>Billing Overview
                     </a>
-                    <a href="#inventory" class="nav-link" data-section="inventory">
-                        <i class="fas fa-boxes me-2"></i>Inventory Control
+                    <a href="#medicine" class="nav-link" data-section="medicine">
+                        <i class="fas fa-pills me-2"></i>Medicine Inventory
                     </a>
                 </div>
 
                 <div class="nav-section mb-3">
-                    <h6 class="text-muted text-uppercase small mb-2 px-2">System</h6>
-                    <a href="#settings" class="nav-link" data-section="settings">
-                        <i class="fas fa-cog me-2"></i>System Settings
+                    <h6 class="text-muted text-uppercase small mb-2 px-2">Medical Services</h6>
+                    <a href="#rooms" class="nav-link" data-section="rooms">
+                        <i class="fas fa-bed me-2"></i>Room Management
                     </a>
-                    <a href="#reports" class="nav-link" data-section="reports">
-                        <i class="fas fa-file-alt me-2"></i>Reports
+                    <a href="#labtests" class="nav-link" data-section="labtests">
+                        <i class="fas fa-flask me-2"></i>Lab Tests
                     </a>
-                    <a href="#audit" class="nav-link" data-section="audit">
-                        <i class="fas fa-history me-2"></i>Audit Logs
+                    <a href="#surgeries" class="nav-link" data-section="surgeries">
+                        <i class="fas fa-user-md me-2"></i>Surgeries
+                    </a>
+                    <a href="#treatments" class="nav-link" data-section="treatments">
+                        <i class="fas fa-stethoscope me-2"></i>Treatments
+                    </a>
+                </div>
+
+                <div class="nav-section mb-3">
+                    <h6 class="text-muted text-uppercase small mb-2 px-2">Insurance</h6>
+                    <a href="#insurance" class="nav-link" data-section="insurance">
+                        <i class="fas fa-shield-alt me-2"></i>Insurance Claims
                     </a>
                 </div>
             </div>
@@ -160,9 +168,9 @@
                                         </div>
                                     </div>
                                     <div class="flex-grow-1 ms-3">
-                                        <h6 class="text-muted mb-1">Active Patients</h6>
-                                        <h3 class="mb-0" id="active-patients">1,847</h3>
-                                        <small class="text-success"><i class="fas fa-arrow-up"></i> +8% this month</small>
+                                        <h6 class="text-muted mb-1">Total Patients</h6>
+                                        <h3 class="mb-0" id="total-patients">0</h3>
+                                        <small class="text-muted">Registered patients</small>
                                     </div>
                                 </div>
                             </div>
@@ -180,8 +188,8 @@
                                     </div>
                                     <div class="flex-grow-1 ms-3">
                                         <h6 class="text-muted mb-1">Monthly Revenue</h6>
-                                        <h3 class="mb-0" id="monthly-revenue">$284,592</h3>
-                                        <small class="text-success"><i class="fas fa-arrow-up"></i> +15% this month</small>
+                                        <h3 class="mb-0" id="monthly-revenue">₱0.00</h3>
+                                        <small class="text-muted">Current month billing</small>
                                     </div>
                                 </div>
                             </div>
@@ -198,9 +206,9 @@
                                         </div>
                                     </div>
                                     <div class="flex-grow-1 ms-3">
-                                        <h6 class="text-muted mb-1">Pending Issues</h6>
-                                        <h3 class="mb-0" id="pending-issues">23</h3>
-                                        <small class="text-danger"><i class="fas fa-arrow-up"></i> +3 today</small>
+                                        <h6 class="text-muted mb-1">Pending Claims</h6>
+                                        <h3 class="mb-0" id="pending-claims">0</h3>
+                                        <small class="text-muted">Insurance claims pending</small>
                                     </div>
                                 </div>
                             </div>
@@ -310,45 +318,55 @@
                 </div>
             </div>
 
-            <!-- Other sections will be loaded dynamically -->
+            <!-- Database-backed sections -->
             <div id="analytics-section" class="content-section d-none">
                 <h2><i class="fas fa-chart-bar me-2 text-info"></i>Analytics Dashboard</h2>
-                <p class="text-muted">Detailed analytics and reporting tools will be loaded here.</p>
+                <p class="text-muted">Analytics based on your hospital database will be loaded here.</p>
             </div>
 
             <div id="users-section" class="content-section d-none">
                 <h2><i class="fas fa-users me-2 text-success"></i>User Management</h2>
-                <p class="text-muted">User management interface will be loaded here.</p>
+                <p class="text-muted">Manage system users and roles.</p>
             </div>
 
             <div id="patients-section" class="content-section d-none">
                 <h2><i class="fas fa-user-injured me-2 text-primary"></i>Patient Records</h2>
-                <p class="text-muted">Patient management interface will be loaded here.</p>
+                <p class="text-muted">View and manage patient information.</p>
             </div>
 
             <div id="billing-section" class="content-section d-none">
                 <h2><i class="fas fa-file-invoice-dollar me-2 text-warning"></i>Billing Overview</h2>
-                <p class="text-muted">Billing management interface will be loaded here.</p>
+                <p class="text-muted">Invoice and payment management.</p>
             </div>
 
-            <div id="inventory-section" class="content-section d-none">
-                <h2><i class="fas fa-boxes me-2 text-info"></i>Inventory Control</h2>
-                <p class="text-muted">Inventory management interface will be loaded here.</p>
+            <div id="medicine-section" class="content-section d-none">
+                <h2><i class="fas fa-pills me-2 text-info"></i>Medicine Inventory</h2>
+                <p class="text-muted">Manage medicine stock and pricing.</p>
             </div>
 
-            <div id="settings-section" class="content-section d-none">
-                <h2><i class="fas fa-cog me-2 text-secondary"></i>System Settings</h2>
-                <p class="text-muted">System configuration interface will be loaded here.</p>
+            <div id="rooms-section" class="content-section d-none">
+                <h2><i class="fas fa-bed me-2 text-primary"></i>Room Management</h2>
+                <p class="text-muted">Hospital room types and availability.</p>
             </div>
 
-            <div id="reports-section" class="content-section d-none">
-                <h2><i class="fas fa-file-alt me-2 text-primary"></i>Reports</h2>
-                <p class="text-muted">Report generation interface will be loaded here.</p>
+            <div id="labtests-section" class="content-section d-none">
+                <h2><i class="fas fa-flask me-2 text-success"></i>Lab Tests</h2>
+                <p class="text-muted">Laboratory test catalog and pricing.</p>
             </div>
-            
-            <div id="audit-section" class="content-section d-none">
-                <h2><i class="fas fa-history me-2 text-danger"></i>Audit Logs</h2>
-                <p class="text-muted">System audit logs will be displayed here.</p>
+
+            <div id="surgeries-section" class="content-section d-none">
+                <h2><i class="fas fa-user-md me-2 text-danger"></i>Surgeries</h2>
+                <p class="text-muted">Surgical procedures and pricing.</p>
+            </div>
+
+            <div id="treatments-section" class="content-section d-none">
+                <h2><i class="fas fa-stethoscope me-2 text-info"></i>Treatments</h2>
+                <p class="text-muted">Treatment types and categories.</p>
+            </div>
+
+            <div id="insurance-section" class="content-section d-none">
+                <h2><i class="fas fa-shield-alt me-2 text-warning"></i>Insurance Claims</h2>
+                <p class="text-muted">Insurance providers and claim management.</p>
             </div>
         </main>
     </div>

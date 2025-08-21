@@ -200,15 +200,47 @@ document.addEventListener('DOMContentLoaded', async () => {
                 let patients = data.patients;
                 let filteredPatients = [...patients];
 
-                // Search functionality
-                function applyPatientSearch() {
+                // Search and filter functionality
+                function applyFilters() {
                     const searchTerm = document.getElementById('searchPatients')?.value.toLowerCase() || '';
+                    const ageFilter = document.getElementById('filterAge')?.value || '';
+                    const genderFilter = document.getElementById('filterGender')?.value || '';
+                    const statusFilter = document.getElementById('filterStatus')?.value || '';
                     
                     filteredPatients = patients.filter(patient => {
-                        return patient.patient_fname.toLowerCase().includes(searchTerm) ||
-                               patient.patient_lname.toLowerCase().includes(searchTerm) ||
-                               patient.email.toLowerCase().includes(searchTerm) ||
-                               patient.mobile_number.includes(searchTerm);
+                        // Search filter
+                        const matchesSearch = patient.patient_fname.toLowerCase().includes(searchTerm) ||
+                                            patient.patient_lname.toLowerCase().includes(searchTerm) ||
+                                            patient.email.toLowerCase().includes(searchTerm) ||
+                                            patient.mobile_number.includes(searchTerm);
+                        
+                        // Age filter
+                        let matchesAge = true;
+                        if (ageFilter) {
+                            const birthDate = new Date(patient.birthdate);
+                            const age = Math.floor((new Date() - birthDate) / (365.25 * 24 * 60 * 60 * 1000));
+                            
+                            switch(ageFilter) {
+                                case '0-18': matchesAge = age >= 0 && age <= 18; break;
+                                case '19-35': matchesAge = age >= 19 && age <= 35; break;
+                                case '36-50': matchesAge = age >= 36 && age <= 50; break;
+                                case '51-65': matchesAge = age >= 51 && age <= 65; break;
+                                case '65+': matchesAge = age > 65; break;
+                            }
+                        }
+                        
+                        // Gender filter
+                        const matchesGender = !genderFilter || patient.gender === genderFilter;
+                        
+                        // Status filter (assuming we have a status field or derive it)
+                        let matchesStatus = true;
+                        if (statusFilter) {
+                            // This would need to be implemented based on your business logic
+                            // For now, we'll assume all patients are "Active"
+                            matchesStatus = statusFilter === 'Active';
+                        }
+                        
+                        return matchesSearch && matchesAge && matchesGender && matchesStatus;
                     });
                     
                     renderPatientTable();
@@ -241,10 +273,33 @@ document.addEventListener('DOMContentLoaded', async () => {
                     });
                 }
 
-                // Event listener for search
+                // Event listeners for search and filters
                 const searchInput = document.getElementById('searchPatients');
+                const ageFilter = document.getElementById('filterAge');
+                const genderFilter = document.getElementById('filterGender');
+                const statusFilter = document.getElementById('filterStatus');
+                const clearFiltersBtn = document.getElementById('clearFilters');
+                
                 if (searchInput) {
-                    searchInput.addEventListener('input', applyPatientSearch);
+                    searchInput.addEventListener('input', applyFilters);
+                }
+                if (ageFilter) {
+                    ageFilter.addEventListener('change', applyFilters);
+                }
+                if (genderFilter) {
+                    genderFilter.addEventListener('change', applyFilters);
+                }
+                if (statusFilter) {
+                    statusFilter.addEventListener('change', applyFilters);
+                }
+                if (clearFiltersBtn) {
+                    clearFiltersBtn.addEventListener('click', () => {
+                        if (searchInput) searchInput.value = '';
+                        if (ageFilter) ageFilter.value = '';
+                        if (genderFilter) genderFilter.value = '';
+                        if (statusFilter) statusFilter.value = '';
+                        applyFilters();
+                    });
                 }
 
                 // Initial render

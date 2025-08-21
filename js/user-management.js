@@ -156,6 +156,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Load users and roles
     loadUsers();
     loadRoles();
+    setupFilterEventListeners();
 
     // Event listeners for modals
     document.getElementById('saveUserBtn').addEventListener('click', addUser);
@@ -178,17 +179,38 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
+    // Store all users for filtering
+    let allUsers = [];
+    let filteredUsers = [];
+
     // Function to display users in the table
     function displayUsers(users) {
+        allUsers = users;
+        filteredUsers = [...users];
+        renderUserTable();
+    }
+
+    // Function to render user table
+    function renderUserTable() {
         const tableBody = document.getElementById('users-table-body');
         tableBody.innerHTML = '';
-        users.forEach(user => {
+        
+        if (filteredUsers.length === 0) {
             const row = document.createElement('tr');
+            row.innerHTML = '<td colspan="5" class="text-center">No users found.</td>';
+            tableBody.appendChild(row);
+            return;
+        }
+
+        filteredUsers.forEach(user => {
+            const row = document.createElement('tr');
+            const statusBadge = getStatusBadge(user.status || 'Active');
             row.innerHTML = `
                 <td>${user.first_name} ${user.middle_name ? user.middle_name + ' ' : ''}${user.last_name}</td>
                 <td>${user.username}</td>
                 <td>${user.email || '-'}</td>
                 <td>${user.role_name}</td>
+                <td>${statusBadge}</td>
                 <td>
                     <button class="btn btn-sm btn-outline-primary edit-user-btn" data-user-id="${user.user_id}">
                         <i class="fas fa-edit"></i>
@@ -212,6 +234,79 @@ document.addEventListener('DOMContentLoaded', async () => {
                 new bootstrap.Modal(document.getElementById('deleteUserModal')).show();
             });
         });
+    }
+
+    // Function to get status badge
+    function getStatusBadge(status) {
+        const statusClasses = {
+            'Active': 'bg-success',
+            'Inactive': 'bg-secondary',
+            'Suspended': 'bg-danger'
+        };
+        
+        const badgeClass = statusClasses[status] || 'bg-success';
+        return `<span class="badge ${badgeClass}">${status}</span>`;
+    }
+
+    // Function to apply filters
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchUsers')?.value.toLowerCase() || '';
+        const roleFilter = document.getElementById('filterRole')?.value || '';
+        const statusFilter = document.getElementById('filterStatus')?.value || '';
+        const departmentFilter = document.getElementById('filterDepartment')?.value || '';
+        
+        filteredUsers = allUsers.filter(user => {
+            // Search filter
+            const fullName = `${user.first_name} ${user.middle_name || ''} ${user.last_name}`.toLowerCase();
+            const matchesSearch = fullName.includes(searchTerm) ||
+                                user.username.toLowerCase().includes(searchTerm) ||
+                                (user.email && user.email.toLowerCase().includes(searchTerm));
+            
+            // Role filter
+            const matchesRole = !roleFilter || user.role_name === roleFilter;
+            
+            // Status filter
+            const userStatus = user.status || 'Active';
+            const matchesStatus = !statusFilter || userStatus === statusFilter;
+            
+            // Department filter (assuming we have department info)
+            const matchesDepartment = !departmentFilter || (user.department && user.department === departmentFilter);
+            
+            return matchesSearch && matchesRole && matchesStatus && matchesDepartment;
+        });
+        
+        renderUserTable();
+    }
+
+    // Function to setup filter event listeners
+    function setupFilterEventListeners() {
+        const searchInput = document.getElementById('searchUsers');
+        const roleFilter = document.getElementById('filterRole');
+        const statusFilter = document.getElementById('filterStatus');
+        const departmentFilter = document.getElementById('filterDepartment');
+        const clearFiltersBtn = document.getElementById('clearFilters');
+        
+        if (searchInput) {
+            searchInput.addEventListener('input', applyFilters);
+        }
+        if (roleFilter) {
+            roleFilter.addEventListener('change', applyFilters);
+        }
+        if (statusFilter) {
+            statusFilter.addEventListener('change', applyFilters);
+        }
+        if (departmentFilter) {
+            departmentFilter.addEventListener('change', applyFilters);
+        }
+        if (clearFiltersBtn) {
+            clearFiltersBtn.addEventListener('click', () => {
+                if (searchInput) searchInput.value = '';
+                if (roleFilter) roleFilter.value = '';
+                if (statusFilter) statusFilter.value = '';
+                if (departmentFilter) departmentFilter.value = '';
+                applyFilters();
+            });
+        }
     }
 
     // Function to load roles for dropdowns

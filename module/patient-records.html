@@ -44,10 +44,51 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h2><i class="fas fa-hospital-user me-2 medical-icon"></i>Patient Management</h2>
                 <div class="d-flex gap-2">
-                    <input type="text" id="searchPatients" class="form-control" placeholder="Search patients..." style="width: 250px;">
+                    <input type="text" id="searchPatients" class="form-control" placeholder="Search by name, email, or mobile..." style="width: 300px;">
                     <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addPatientModal">
                         <i class="fas fa-plus me-2"></i>Add Patient
                     </button>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row align-items-end">
+                        <div class="col-md-3">
+                            <label for="filterAge" class="form-label">Age Range</label>
+                            <select id="filterAge" class="form-select">
+                                <option value="">All Ages</option>
+                                <option value="0-18">0-18 years</option>
+                                <option value="19-35">19-35 years</option>
+                                <option value="36-50">36-50 years</option>
+                                <option value="51-65">51-65 years</option>
+                                <option value="65+">65+ years</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filterGender" class="form-label">Gender</label>
+                            <select id="filterGender" class="form-select">
+                                <option value="">All Genders</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="filterStatus" class="form-label">Status</label>
+                            <select id="filterStatus" class="form-select">
+                                <option value="">All Statuses</option>
+                                <option value="Active">Active</option>
+                                <option value="Discharged">Discharged</option>
+                                <option value="Admitted">Currently Admitted</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <button id="clearFilters" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-times me-2"></i>Clear Filters
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
