@@ -762,7 +762,13 @@ INSERT INTO `user_permission` (`permission_id`, `name`, `label`, `description`) 
 (10, 'manage_surgeries', 'Manage Surgeries', 'Add or update surgical procedures and pricing'),
 (11, 'manage_treatments', 'Manage Treatments', 'Define treatment types and categories'),
 (12, 'view_patient_records', 'View Patient Records', 'View patient personal and medical data'),
-(13, 'approve_insurance', 'Approve Insurance Claims', 'Review and approve submitted insurance claims');
+(13, 'approve_insurance', 'Approve Insurance Claims', 'Review and approve submitted insurance claims'),
+-- New: Type management permissions
+(14, 'manage_medicine_types', 'Medicine Type Module', 'Create/update medicine type catalog'),
+(15, 'manage_room_types', 'Room Type Module', 'Create/update room type catalog'),
+(16, 'manage_surgery_types', 'Surgery Type Module', 'Create/update surgery type catalog'),
+(17, 'manage_treatment_types', 'Treatment Type Module', 'Create/update treatment type categories'),
+(18, 'manage_labtest_types', 'Labtest Type Module', 'Create/update lab test category/type catalog');
 
 -- --------------------------------------------------------
 
@@ -823,6 +829,12 @@ INSERT INTO `user_role_permission` (`user_role_id`, `permission_id`, `is_allowed
 (1, 11, 1),
 (1, 12, 1),
 (1, 13, 1),
+-- Grant new Type permissions to Admin by default
+(1, 14, 1),
+(1, 15, 1),
+(1, 16, 1),
+(1, 17, 1),
+(1, 18, 1),
 (2, 4, 1),
 (2, 12, 1),
 (3, 4, 1),

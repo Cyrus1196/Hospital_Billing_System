@@ -3,7 +3,7 @@
 $servername = "localhost";
 $dbusername = "root";
 $dbpassword = "";
-$dbname = "db_hospital";
+$dbname = "db_billing";
 
 try {
     $conn = new PDO("mysql:host=$servername; dbname=$dbname", $dbusername, $dbpassword);

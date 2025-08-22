@@ -3,33 +3,30 @@
 require_once __DIR__ . '/require_auth.php';
 
 header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
+header('Access-Control-Allow-Methods: POST');
+header('Access-Control-Allow-Headers: Content-Type');
 header('Content-Type: application/json');
 
-// Handle preflight OPTIONS request
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
-}
-
-class UserManager {
+class UserManager
+{
     private $conn;
 
-    public function __construct($conn) {
+    public function __construct($conn)
+    {
         $this->conn = $conn;
     }
 
     /**
      * Get all users with their roles
      */
-    function getAllUsers() {
+    function getAllUsers()
+    {
         try {
             $query = "SELECT u.user_id, u.username, u.first_name, u.middle_name, u.last_name, 
-                      u.email, u.mobile_number, u.role_id, r.role_name 
-                      FROM users u 
-                      JOIN user_roles r ON u.role_id = r.role_id 
-                      ORDER BY u.last_name, u.first_name";
+                        u.email, u.mobile_number, u.role_id, r.role_name 
+                        FROM users u 
+                        JOIN user_roles r ON u.role_id = r.role_id 
+                        ORDER BY u.last_name, u.first_name";
             $stmt = $this->conn->prepare($query);
             $stmt->execute();
 
@@ -49,13 +46,14 @@ class UserManager {
     /**
      * Get a specific user by ID
      */
-    function getUserById($userId) {
+    function getUserById($userId)
+    {
         try {
             $query = "SELECT u.user_id, u.username, u.first_name, u.middle_name, u.last_name, 
-                      u.email, u.mobile_number, u.role_id, r.role_name 
-                      FROM users u 
-                      JOIN user_roles r ON u.role_id = r.role_id 
-                      WHERE u.user_id = :user_id";
+                        u.email, u.mobile_number, u.role_id, r.role_name 
+                        FROM users u 
+                        JOIN user_roles r ON u.role_id = r.role_id 
+                        WHERE u.user_id = :user_id";
             $stmt = $this->conn->prepare($query);
             $stmt->bindParam(':user_id', $userId);
             $stmt->execute();
@@ -63,14 +61,14 @@ class UserManager {
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($user) {
                 echo json_encode([
-                'success' => true,
-                'user' => $user
-            ]);
+                    'success' => true,
+                    'user' => $user
+                ]);
             } else {
                 echo json_encode([
-                'success' => false,
-                'message' => 'User not found'
-            ]);
+                    'success' => false,
+                    'message' => 'User not found'
+                ]);
             }
         } catch (PDOException $e) {
             echo json_encode([
@@ -83,43 +81,19 @@ class UserManager {
     /**
      * Add a new user
      */
-    function addUser($userData) {
+    function addUser($userData)
+    {
         try {
-            // Validate required fields
-            if (empty($userData['first_name']) || empty($userData['last_name']) || 
-                empty($userData['username']) || empty($userData['password']) || 
-                empty($userData['email']) || empty($userData['role_id'])) {
-                echo json_encode([
-                    'success' => false,
-                    'message' => 'All required fields must be filled'
-                ]);
-                return;
-            }
-
             // Check if username already exists
             $checkQuery = "SELECT COUNT(*) FROM users WHERE username = :username";
             $checkStmt = $this->conn->prepare($checkQuery);
             $checkStmt->bindParam(':username', $userData['username']);
             $checkStmt->execute();
-            
+
             if ($checkStmt->fetchColumn() > 0) {
                 echo json_encode([
                     'success' => false,
                     'message' => 'Username already exists'
-                ]);
-                return;
-            }
-
-            // Check if email already exists
-            $emailCheckQuery = "SELECT COUNT(*) FROM users WHERE email = :email";
-            $emailCheckStmt = $this->conn->prepare($emailCheckQuery);
-            $emailCheckStmt->bindParam(':email', $userData['email']);
-            $emailCheckStmt->execute();
-            
-            if ($emailCheckStmt->fetchColumn() > 0) {
-                echo json_encode([
-                    'success' => false,
-                    'message' => 'Email already exists'
                 ]);
                 return;
             }
@@ -129,10 +103,10 @@ class UserManager {
 
             // Insert new user
             $query = "INSERT INTO users (username, password, first_name, middle_name, last_name, 
-                      email, mobile_number, role_id) 
-                      VALUES (:username, :password, :first_name, :middle_name, :last_name, 
-                      :email, :mobile_number, :role_id)";
-            
+                        email, mobile_number, role_id) 
+                        VALUES (:username, :password, :first_name, :middle_name, :last_name, 
+                        :email, :mobile_number, :role_id)";
+
             $stmt = $this->conn->prepare($query);
             $stmt->bindParam(':username', $userData['username']);
             $stmt->bindParam(':password', $hashedPassword);
@@ -142,15 +116,13 @@ class UserManager {
             $stmt->bindParam(':email', $userData['email']);
             $stmt->bindParam(':mobile_number', $userData['mobile_number']);
             $stmt->bindParam(':role_id', $userData['role_id']);
-            
+
             $stmt->execute();
             echo json_encode([
                 'success' => true,
-                'message' => 'User added successfully',
-                'user_id' => $this->conn->lastInsertId()
+                'message' => 'User added successfully'
             ]);
         } catch (PDOException $e) {
-            error_log("Add user error: " . $e->getMessage());
             echo json_encode([
                 'success' => false,
                 'message' => 'Database error: ' . $e->getMessage()
@@ -161,7 +133,8 @@ class UserManager {
     /**
      * Update an existing user
      */
-    function updateUser($userData) {
+    function updateUser($userData)
+    {
         try {
             // Check if username already exists for another user
             $checkQuery = "SELECT COUNT(*) FROM users WHERE username = :username AND user_id != :user_id";
@@ -169,7 +142,7 @@ class UserManager {
             $checkStmt->bindParam(':username', $userData['username']);
             $checkStmt->bindParam(':user_id', $userData['user_id']);
             $checkStmt->execute();
-            
+
             if ($checkStmt->fetchColumn() > 0) {
                 echo json_encode([
                     'success' => false,
@@ -180,21 +153,21 @@ class UserManager {
 
             // Start building the update query
             $query = "UPDATE users SET 
-                      username = :username, 
-                      first_name = :first_name, 
-                      middle_name = :middle_name, 
-                      last_name = :last_name, 
-                      email = :email, 
-                      mobile_number = :mobile_number, 
-                      role_id = :role_id";
-            
+                        username = :username, 
+                        first_name = :first_name, 
+                        middle_name = :middle_name, 
+                        last_name = :last_name, 
+                        email = :email, 
+                        mobile_number = :mobile_number, 
+                        role_id = :role_id";
+
             // Add password to update query if provided
             if (!empty($userData['password'])) {
                 $query .= ", password = :password";
             }
-            
+
             $query .= " WHERE user_id = :user_id";
-            
+
             $stmt = $this->conn->prepare($query);
             $stmt->bindParam(':username', $userData['username']);
             $stmt->bindParam(':first_name', $userData['first_name']);
@@ -204,13 +177,13 @@ class UserManager {
             $stmt->bindParam(':mobile_number', $userData['mobile_number']);
             $stmt->bindParam(':role_id', $userData['role_id']);
             $stmt->bindParam(':user_id', $userData['user_id']);
-            
+
             // Bind password if provided
             if (!empty($userData['password'])) {
                 $hashedPassword = password_hash($userData['password'], PASSWORD_DEFAULT);
                 $stmt->bindParam(':password', $hashedPassword);
             }
-            
+
             $stmt->execute();
             echo json_encode([
                 'success' => true,
@@ -227,23 +200,15 @@ class UserManager {
     /**
      * Delete a user
      */
-    function deleteUser($userId) {
+    function deleteUser($userId)
+    {
         try {
-            // Validate user ID
-            if (empty($userId) || !is_numeric($userId)) {
-                echo json_encode([
-                    'success' => false,
-                    'message' => 'Invalid user ID'
-                ]);
-                return;
-            }
-
             // Check if user exists
             $checkQuery = "SELECT COUNT(*) FROM users WHERE user_id = :user_id";
             $checkStmt = $this->conn->prepare($checkQuery);
-            $checkStmt->bindParam(':user_id', $userId, PDO::PARAM_INT);
+            $checkStmt->bindParam(':user_id', $userId);
             $checkStmt->execute();
-            
+
             if ($checkStmt->fetchColumn() == 0) {
                 echo json_encode([
                     'success' => false,
@@ -264,22 +229,14 @@ class UserManager {
             // Delete user
             $query = "DELETE FROM users WHERE user_id = :user_id";
             $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(':user_id', $userId, PDO::PARAM_INT);
+            $stmt->bindParam(':user_id', $userId);
             $stmt->execute();
-            
-            if ($stmt->rowCount() > 0) {
-                echo json_encode([
-                    'success' => true,
-                    'message' => 'User deleted successfully'
-                ]);
-            } else {
-                echo json_encode([
-                    'success' => false,
-                    'message' => 'Failed to delete user'
-                ]);
-            }
+
+            echo json_encode([
+                'success' => true,
+                'message' => 'User deleted successfully'
+            ]);
         } catch (PDOException $e) {
-            error_log("Delete user error: " . $e->getMessage());
             echo json_encode([
                 'success' => false,
                 'message' => 'Database error: ' . $e->getMessage()
@@ -297,7 +254,7 @@ $method = $_SERVER['REQUEST_METHOD'];
 if ($method === 'GET') {
     $operation = $_GET['operation'] ?? '';
     $json = $_GET['json'] ?? '';
-    
+
     // For backward compatibility
     if (isset($_GET['user_id'])) {
         $operation = 'getUserById';
@@ -308,7 +265,7 @@ if ($method === 'GET') {
 } else if ($method === 'POST') {
     $body = file_get_contents("php://input");
     $payload = json_decode($body, true);
-    
+
     // For backward compatibility
     if (isset($payload['action'])) {
         switch ($payload['action']) {
@@ -338,11 +295,6 @@ if ($method === 'GET') {
 
 $data = json_decode($json, true);
 
-// Debug logging
-error_log("Operation: " . $operation);
-error_log("JSON data: " . $json);
-error_log("Decoded data: " . print_r($data, true));
-
 switch ($operation) {
     case 'getAllUsers':
         $userManager->getAllUsers();
@@ -367,4 +319,3 @@ switch ($operation) {
             'message' => 'Invalid operation'
         ]);
 }
-?>
